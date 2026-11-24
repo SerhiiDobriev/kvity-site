@@ -98,7 +98,7 @@
   function buildDoc(html) {
     var L = S.layout, d = { mode: mode, fixed: {}, PH: PH_EMPTY };
     if (mode === "preview") {
-      d.gallery = L.gallery.map(function (g, i) { return { id: "c" + i, slug: g.p || "", cat: g.cat }; });
+      d.gallery = L.gallery.map(function (g, i) { return { id: "c" + i, slug: g.p || "", cat: g.cat, na: g.na ? 1 : 0 }; });
       d.caps = {}; L.gallery.forEach(function (g, i) { d.caps["c" + i] = g.cap || ""; });
       d.covers = {};
       CATS.forEach(function (c) {
@@ -134,6 +134,8 @@
     ".kve-card:hover .work__frame img{transform:none}",
     ".kve-x{position:absolute;top:6px;right:6px;z-index:3;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.94);font-size:18px;line-height:28px;padding:0;color:#1F1C1B;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}",
     ".kve-cat{position:absolute;top:6px;left:6px;z-index:3;max-width:calc(100% - 46px);font:500 12px/1 Jost,sans-serif;padding:6px 4px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#1F1C1B;box-shadow:0 1px 4px rgba(0,0,0,.2)}",
+    ".kve-na{position:absolute;top:42px;left:6px;z-index:3;font:500 12px/1 Jost,sans-serif;padding:7px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#6B6461;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}",
+    ".kve-na.is-on{background:#1F1C1B;color:#fff}",
     ".kve-cap{display:block;min-height:1.4em;outline:none;border-bottom:1px dashed rgba(31,28,27,.3);cursor:text;-webkit-user-select:text;user-select:text;color:#1F1C1B!important}",
     ".kve-cap:empty::before{content:'Додайте підпис…';color:#b9aca6}",
     ".kve-cap:focus{border-bottom:1.5px solid #A3685A;background:#fff}",
@@ -210,6 +212,7 @@
           return '<option value="' + c[0] + '"' + (c[0] === g.cat ? " selected" : "") + ">" + esc(catLabel(c[0])) + "</option>";
         }).join("") + "</select>" +
         '<button type="button" class="kve-x" aria-label="Прибрати">×</button>' +
+        '<button type="button" class="kve-na' + (g.na ? " is-on" : "") + '" aria-pressed="' + !!g.na + '">' + (g.na ? "● Недоступно" : "○ Недоступно") + "</button>" +
         '<figcaption class="kve-cap" spellcheck="false">' + esc(g.cap || "") + "</figcaption></figure>";
     });
     html += '<figure class="work kve-add"><div class="work__frame"><b>+</b>Перетягніть сюди фото,<br>щоб додати ' +
@@ -285,6 +288,8 @@
     var t = e.target;
     if (t.closest(".kve-cap, .kve-cat")) { e.stopPropagation(); return; }
     if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+    var na = t.closest(".kve-na");
+    if (na) { e.preventDefault(); e.stopPropagation(); var gi = S.layout.gallery[+na.closest(".kve-card").dataset.i]; if (gi.na) delete gi.na; else gi.na = 1; scheduleSave(); renderGallery(); return; }
     var x = t.closest(".kve-x");
     if (x) { e.preventDefault(); e.stopPropagation(); removeCard(+x.closest(".kve-card").dataset.i); return; }
     if (t.closest(".langs")) { e.preventDefault(); e.stopPropagation(); toast("Мову можна перемкнути в «Переглянути»"); return; }
@@ -396,7 +401,7 @@
     if (e.button > 0 || drag || mode !== "edit") return;
     var src, el;
     if (fromSite) {
-      if (e.target.closest(".kve-x, .kve-cat, .kve-cap")) return;
+      if (e.target.closest(".kve-x, .kve-na, .kve-cat, .kve-cap")) return;
       var card = e.target.closest(".kve-card");
       if (!card || !e.target.closest(".work__frame")) return;
       src = { card: +card.dataset.i, pid: S.layout.gallery[+card.dataset.i].p }; el = card;

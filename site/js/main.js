@@ -173,9 +173,11 @@
   }
   function workHtml(g, i, delay) {
     var cap = caption(g.id);
-    return '<figure class="work" role="button" tabindex="0" data-index="' + i + '" aria-label="' + esc(cap) + '"' +
+    var na = g.na ? t("gallery.na") : "";  // «Недоступно» (не сезон) — отмечает Алина в конструкторе
+    return '<figure class="work" role="button" tabindex="0" data-index="' + i + '" aria-label="' + esc((na ? na + ". " : "") + cap) + '"' +
       (delay == null ? ' style="animation:none"' : ' style="--i:' + delay + '"') + ">" +
-      '<div class="work__frame"><img src="' + small(g.id) + '" alt="' + esc(altText(g.id)) + '" loading="lazy" decoding="async" width="640" height="853"></div>' +
+      '<div class="work__frame">' + (na ? '<span class="work__na">' + esc(na) + "</span>" : "") +
+      '<img src="' + small(g.id) + '" alt="' + esc(altText(g.id)) + '" loading="lazy" decoding="async" width="640" height="853"></div>' +
       (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") + "</figure>";
   }
   function renderGallery(animate) {
@@ -234,7 +236,7 @@
     lbImg.src = large(g.id);
     lbImg.alt = altText(g.id);
     if (lbImg.complete && lbImg.naturalWidth) lbImg.classList.add("is-loaded");
-    $("#lbCaption").textContent = caption(g.id);
+    $("#lbCaption").textContent = (g.na ? t("gallery.na") + " · " : "") + caption(g.id);
     $("#lbCount").textContent = pad2(lbIndex + 1) + " / " + pad2(n);
   }
   $("#lbClose").addEventListener("click", closeLightbox);

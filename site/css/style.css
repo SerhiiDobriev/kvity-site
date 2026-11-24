@@ -326,7 +326,8 @@ p { text-wrap: pretty; }
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 @keyframes workIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.work__frame { overflow: hidden; border-radius: var(--radius); aspect-ratio: 3 / 4; background: var(--surface); }
+.work__frame { position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 3 / 4; background: var(--surface); }
+.work__na { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 6px 12px; border-radius: 999px; background: rgba(251,249,247,.86); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: var(--ink); font-size: .74rem; line-height: 1; letter-spacing: .02em; pointer-events: none; }
 .work__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .work:hover .work__frame img { transform: scale(1.04); }
 .gallery__more { margin-top: 34px; }
