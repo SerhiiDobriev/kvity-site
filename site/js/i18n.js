@@ -191,7 +191,8 @@ window.KVITY_I18N = {
         k144: "Buchet în stil boho",
         k141: "Hortensii cu trandafiri, XL",
         k145: "Buchet cu hortensie verde, mărimea M",
-        k146: "Buchete mixate colorate, mărimea XL"
+        k146: "Buchete mixate colorate, mărimea XL",
+        k147: "Crizanteme și trandafiri tip bujor"
       }
     },
     balloons: {
@@ -512,7 +513,8 @@ window.KVITY_I18N = {
         k144: "Boho-style bouquet",
         k141: "Hydrangeas with roses, XL",
         k145: "Bouquet with green hydrangea, size M",
-        k146: "Bright mixed bouquets, size XL"
+        k146: "Bright mixed bouquets, size XL",
+        k147: "Chrysanthemums and peony-style roses"
       }
     },
     balloons: {
@@ -833,7 +835,8 @@ window.KVITY_I18N = {
         k144: "Букет у стилі бохо",
         k141: "Гортензії з трояндами, XL",
         k145: "Букет із зеленою гортензією, розмір M",
-        k146: "Яскраві збірні букети, розмір XL"
+        k146: "Яскраві збірні букети, розмір XL",
+        k147: "Хризантеми та півоновидні троянди"
       }
     },
     balloons: {

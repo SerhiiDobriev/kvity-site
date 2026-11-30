@@ -80,6 +80,7 @@ window.KVITY_CONFIG = {
   // Подписи — в js/i18n.js → gallery.captions.<id>.
   // Фото и подписи — от Алины из конструктора (22.11.2026, обновлено 24.11.2026)
   gallery: [
+    { id: "k147", slug: "buchet-cu-crizanteme-si-trandafiri-tip-bujor", cat: "bouquets" }, // 30.11.2026, новинка — первой
     { id: "k001", slug: "hortensii-roz-cu-trandafiri", cat: "bouquets" },
     { id: "k002", slug: "baloane-roz-sidefate", cat: "balloons" },
     { id: "k003", slug: "hortensii-lila-si-baloane-inima", cat: "balloons" },
