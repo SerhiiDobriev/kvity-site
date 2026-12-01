@@ -112,7 +112,7 @@ function cleanLayout(l) {
   if (l && l.single && typeof l.single === "object") for (const [k, v] of Object.entries(l.single)) if (SLOT_RE.test(k) && have.has(v)) out.single[k] = v;
   if (l && Array.isArray(l.gallery)) for (const g of l.gallery.slice(0, 300)) {
     if (!g || typeof g !== "object") continue;
-    out.gallery.push({ p: have.has(g.p) ? g.p : "", cat: CATS.has(g.cat) ? g.cat : "bouquets", cap: String(g.cap || "").slice(0, 300) });
+    out.gallery.push({ p: have.has(g.p) ? g.p : "", cat: CATS.has(g.cat) ? g.cat : "bouquets", cap: String(g.cap || "").slice(0, 300), ...(g.na ? { na: 1 } : {}) });
   }
   return out;
 }

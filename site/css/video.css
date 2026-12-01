@@ -2,8 +2,9 @@
 
 /* Первый экран: видео с заставкой (первый кадр), без фото основного сайта */
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.hero__media::before, .hero__media::after { z-index: 2; pointer-events: none; } /* дымка под шапкой и переход в фон — поверх видео */
-.hero__media::before { height: 150px; background: linear-gradient(to bottom, rgba(251,249,247,.92), rgba(251,249,247,.6) 45%, rgba(251,249,247,0)); }
+/* Без белой дымки сверху и снизу — видео чистое (просьба Алины, 02.12.2026) */
+.hero__media::before, .hero__media::after { display: none; }
+@media (max-width: 1023px) { .hero__content { margin-top: 0; padding-top: 30px; } }
 
 /* Блок «Історія одного букета»: 6 шагов, у каждого ролик 9:16 и подпись */
 .reels { overflow: hidden; }
