@@ -212,7 +212,7 @@
           return '<option value="' + c[0] + '"' + (c[0] === g.cat ? " selected" : "") + ">" + esc(catLabel(c[0])) + "</option>";
         }).join("") + "</select>" +
         '<button type="button" class="kve-x" aria-label="Прибрати">×</button>' +
-        '<button type="button" class="kve-na' + (g.na ? " is-on" : "") + '" aria-pressed="' + !!g.na + '">' + (g.na ? "● Несезон" : "○ Несезон") + "</button>" +
+        '<button type="button" class="kve-na' + (g.na ? " is-on" : "") + '" aria-pressed="' + !!g.na + '">' + (g.na ? "● Поза сезоном" : "○ Поза сезоном") + "</button>" +
         '<figcaption class="kve-cap" spellcheck="false">' + esc(g.cap || "") + "</figcaption></figure>";
     });
     html += '<figure class="work kve-add"><div class="work__frame"><b>+</b>Перетягніть сюди фото,<br>щоб додати ' +

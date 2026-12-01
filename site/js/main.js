@@ -173,7 +173,7 @@
   }
   function workHtml(g, i, delay) {
     var cap = caption(g.id);
-    var na = g.na ? t("gallery.na") : "";  // «Несезон» — отмечает Алина в конструкторе
+    var na = g.na ? t("gallery.na") : "";  // «Поза сезоном» — отмечает Алина в конструкторе
     return '<figure class="work" role="button" tabindex="0" data-index="' + i + '" aria-label="' + esc((na ? na + ". " : "") + cap) + '"' +
       (delay == null ? ' style="animation:none"' : ' style="--i:' + delay + '"') + ">" +
       '<div class="work__frame">' + (na ? '<span class="work__na">' + esc(na) + "</span>" : "") +
