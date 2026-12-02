@@ -155,9 +155,11 @@ function hit(req, body) {
 }
 
 // ---------- сводка ----------
-async function readDays(days) {
+// days — последние N дней; only — один конкретный день (YYYY-MM-DD)
+async function readDays(days, only) {
   const now = Date.now(), want = new Set(), months = new Set();
-  for (let i = 0; i < days; i++) { const d = dayOf(now - i * 86400000); want.add(d); months.add(d.slice(0, 7)); }
+  if (only) { want.add(only); months.add(only.slice(0, 7)); }
+  else for (let i = 0; i < days; i++) { const d = dayOf(now - i * 86400000); want.add(d); months.add(d.slice(0, 7)); }
   const recs = [];
   for (const mo of months) {
     let txt = "";
@@ -179,8 +181,8 @@ function top(map, n) {
   return [...map.entries()].map(([k, v]) => [k, typeof v === "number" ? v : v.size])
     .sort((a, b) => b[1] - a[1]).slice(0, n || 12);
 }
-async function summary(days) {
-  const { recs, want } = await readDays(days);
+async function summary(days, only) {
+  const { recs, want } = await readDays(days, only);
   const perDay = new Map(want.map((d) => [d, { v: new Set(), pv: 0, orders: 0 }]));
   const hours = new Array(24).fill(0);
   const visitors = new Set();
@@ -269,6 +271,8 @@ async function handle(req, res) {
   }
   if (p === "/stats/api/summary") {
     if (!DEV && !authed(req)) return send(res, 403, { error: "login" }); // локально без пароля
+    const date = url.searchParams.get("date") || "";
+    if (/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) return send(res, 200, await summary(1, date));
     const days = Math.max(1, Math.min(365, Number(url.searchParams.get("days")) || 7));
     return send(res, 200, await summary(days));
   }

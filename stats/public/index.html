@@ -36,6 +36,15 @@
   .login input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:6px; font:inherit; margin-bottom:10px; }
   .login button { width:100%; padding:10px; border:0; border-radius:6px; background:var(--ink); color:#fff; font:inherit; cursor:pointer; }
   .err { color:#b3261e; font-size:13px; min-height:18px; }
+  .tabs input[type=date] { border:1px solid var(--line); background:var(--card); border-radius:20px; padding:5px 10px; font:inherit; font-size:13px; color:var(--ink); }
+  .tabs input.on { background:var(--ink); color:#fff; border-color:var(--ink); color-scheme:dark; }
+  .day { display:flex; align-items:center; gap:8px; background:var(--blush); border-radius:8px; padding:6px 8px; margin-bottom:8px; font-size:14px; }
+  .day[hidden] { display:none; }
+  .day b { font-weight:600; flex:1; text-align:center; }
+  .day button { border:0; background:var(--card); border-radius:16px; padding:5px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .day button:disabled { opacity:.35; cursor:default; }
+  #chart rect.hit { cursor:pointer; }
+  #chart rect.hit:hover { fill:rgba(110,140,166,.12); }
   @media (max-width:760px) { .tiles { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -53,8 +62,15 @@
     <h1>KVITY · Статистика сайту <small id="range"></small></h1>
     <div class="tabs" id="tabs">
       <button data-d="1">Сьогодні</button><button data-d="7" class="on">7 днів</button><button data-d="30">30 днів</button><button data-d="90">3 місяці</button><button data-d="365">Рік</button>
+      <input type="date" id="pick" title="Вибрати день">
     </div>
   </header>
+  <div class="day" id="dayBar" hidden>
+    <button type="button" id="prevDay" aria-label="Попередній день">‹</button>
+    <b id="dayName"></b>
+    <button type="button" id="nextDay" aria-label="Наступний день">›</button>
+    <button type="button" id="allDays">× Увесь період</button>
+  </div>
   <div class="tiles">
     <div class="tile"><b id="tVis">–</b><span>Відвідувачів</span></div>
     <div class="tile"><b id="tPv">–</b><span>Переглядів сторінок</span></div>
@@ -62,7 +78,7 @@
     <div class="tile"><b id="tCall">–</b><span>Натиснули «Подзвонити»</span></div>
   </div>
   <div class="grid">
-    <div class="card wide"><h2>Відвідувачі по днях <span style="text-transform:none;letter-spacing:0;font-weight:400">— блакитне: відвідувачі, темне: заявки</span></h2><svg class="chart" id="chart"></svg></div>
+    <div class="card wide"><h2>Відвідувачі по днях <span style="text-transform:none;letter-spacing:0;font-weight:400">— блакитне: відвідувачі, темне: заявки. Натисніть на день, щоб побачити його окремо</span></h2><svg class="chart" id="chart"></svg></div>
     <div class="card"><h2>Звідки прийшли</h2><div id="sources"></div></div>
     <div class="card"><h2>Що натискали</h2><div id="events"></div></div>
     <div class="card"><h2>Які розділи дивились</h2><div id="cats"></div></div>
@@ -122,50 +138,105 @@
     rows.forEach(function (r) { var k = L.tz[r[0]] || (r[0] ? r[0].split("/").pop().replace(/_/g, " ") : "Невідомо"); m[k] = (m[k] || 0) + r[1]; });
     return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
   }
-  function bars(svgId, values, labels, second) {
+  // sel — номер выбранного столбика (подсвечивается), clickable — каждый столбик можно нажать
+  function bars(svgId, values, labels, second, sel, clickable) {
     var svg = $(svgId), W = svg.clientWidth || 600, H = svg.clientHeight || 150, n = values.length;
     var max = Math.max.apply(null, values.concat([1])), pad = 16, bw = (W - 4) / n;
     var out = "";
     for (var i = 0; i < n; i++) {
       var h = Math.round((values[i] / max) * (H - pad - 14));
       var x = 2 + i * bw, y = H - pad - h;
-      out += '<rect x="' + (x + bw * 0.12) + '" y="' + y + '" width="' + Math.max(1, bw * 0.76) + '" height="' + h + '" rx="2" fill="#6E8CA6"><title>' + esc(labels[i]) + ": " + values[i] + "</title></rect>";
+      if (i === sel) out += '<rect x="' + x + '" y="0" width="' + bw + '" height="' + H + '" rx="3" fill="#F6DDD1"/>';
+      out += '<rect x="' + (x + bw * 0.12) + '" y="' + y + '" width="' + Math.max(1, bw * 0.76) + '" height="' + h + '" rx="2" fill="' + (sel != null && i !== sel ? "#AFC0CF" : "#6E8CA6") + '"><title>' + esc(labels[i]) + ": " + values[i] + "</title></rect>";
       if (second && second[i]) {
         var h2 = Math.round((second[i] / max) * (H - pad - 14));
         out += '<rect x="' + (x + bw * 0.32) + '" y="' + (H - pad - h2) + '" width="' + Math.max(1, bw * 0.36) + '" height="' + h2 + '" rx="1" fill="#1F1C1B"><title>Заявок: ' + second[i] + "</title></rect>";
       }
       if (values[i] && n <= 31) out += '<text x="' + (x + bw / 2) + '" y="' + (y - 3) + '" font-size="10" text-anchor="middle" fill="#6B6461">' + values[i] + "</text>";
       var step = n <= 14 ? 1 : n <= 31 ? 3 : n <= 90 ? 10 : 30;
-      if (i % step === 0) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 3) + '" font-size="10" text-anchor="middle" fill="#6B6461">' + esc(labels[i]) + "</text>";
+      if (i % step === 0 || i === sel) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 3) + '" font-size="10" text-anchor="middle" fill="' + (i === sel ? "#1F1C1B" : "#6B6461") + '"' + (i === sel ? ' font-weight="700"' : "") + ">" + esc(labels[i]) + "</text>";
+      // прозрачная полоса на всю высоту — чтобы попасть пальцем даже в день без посетителей
+      if (clickable) out += '<rect class="hit" data-i="' + i + '" x="' + x + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"><title>' + esc(labels[i]) + ": " + values[i] + "</title></rect>";
     }
     svg.innerHTML = out;
   }
-  var days = 7, last = null;
+  var days = 7, day = null, last = null, lastPeriod = null;
+  var WD = ["неділя", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота"];
   function fmt(d) { var p = d.split("-"); return p[2] + "." + p[1]; }
-  function render(s) {
-    last = s;
+  // сегодня по времени Румынии, как на сервере
+  function today() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+  function shift(d, n) { var t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function dayLabel(d) {
+    var p = d.split("-"), wd = WD[new Date(d + "T12:00:00Z").getUTCDay()];
+    var rel = d === today() ? " — сьогодні" : d === shift(today(), -1) ? " — вчора" : "";
+    return p[2] + "." + p[1] + "." + p[0] + ", " + wd + rel;
+  }
+  // s — то, что показываем (день или весь период); period — для графика по дням
+  function render(s, period) {
+    last = s; lastPeriod = period;
     $("range").textContent = s.from === s.to ? fmt(s.from) : fmt(s.from) + " – " + fmt(s.to);
+    $("dayBar").hidden = !day;
+    if (day) {
+      $("dayName").textContent = dayLabel(day);
+      $("nextDay").disabled = day >= today();
+    }
+    $("pick").value = day || "";
+    $("pick").classList.toggle("on", !!day);
     $("tVis").textContent = s.visitors; $("tPv").textContent = s.pageviews; $("tOrd").textContent = s.orders; $("tCall").textContent = s.calls;
-    bars("chart", s.perDay.map(function (x) { return x.v; }), s.perDay.map(function (x) { return fmt(x.d); }), s.perDay.map(function (x) { return x.orders; }));
+    var pd = period.perDay, sel = null;
+    pd.forEach(function (x, i) { if (x.d === day) sel = i; });
+    bars("chart", pd.map(function (x) { return x.v; }), pd.map(function (x) { return fmt(x.d); }), pd.map(function (x) { return x.orders; }), sel, pd.length > 1);
     bars("hours", s.hours, s.hours.map(function (_, i) { return String(i); }));
     list("sources", s.sources, L.src); list("events", s.events, L.ev); list("cats", s.cats, L.cat);
     list("tz", byCountry(s.tz)); list("devices", s.devices, L.dev); list("os", s.os, L.os);
     list("langs", s.langs, L.lang); list("pages", s.pages, L.page);
     list("ordWhat", s.orderWhat, FORM.whats); list("ordOcc", s.orderOccasion, FORM.occasions); list("ordBudget", s.orderBudget, { custom: "Своя сума" });
   }
-  function load() {
-    fetch("api/summary?days=" + days, { credentials: "same-origin" }).then(function (r) {
-      if (r.status === 403) { $("app").hidden = true; $("login").hidden = false; $("pw").focus(); return null; }
+  function get(q) {
+    return fetch("api/summary?" + q, { credentials: "same-origin" }).then(function (r) {
+      if (r.status === 403) throw new Error("login");
       return r.json();
-    }).then(function (s) { if (s) { $("login").hidden = true; $("app").hidden = false; render(s); } })
-      .catch(function () { $("range").textContent = "немає зв'язку"; });
+    });
+  }
+  function load() {
+    // график по дням — всегда за выбранный период; остальное — за выбранный день, если он есть
+    Promise.all([get("days=" + days), day ? get("date=" + day) : null]).then(function (a) {
+      $("login").hidden = true; $("app").hidden = false;
+      render(a[1] || a[0], a[0]);
+    }).catch(function (e) {
+      if (e.message === "login") { $("app").hidden = true; $("login").hidden = false; $("pw").focus(); }
+      else $("range").textContent = "немає зв'язку";
+    });
+  }
+  function setTab(d) {
+    Array.prototype.forEach.call($("tabs").querySelectorAll("button"), function (x) { x.classList.toggle("on", +x.dataset.d === d); });
+  }
+  function openDay(d) {
+    if (!d) return;
+    if (d > today()) d = today();
+    day = d;
+    // если день не попадает в показанный период — берём период, где он виден
+    var back = Math.round((new Date(today() + "T12:00:00Z") - new Date(d + "T12:00:00Z")) / 86400000) + 1;
+    if (back > days) { days = back <= 7 ? 7 : back <= 30 ? 30 : back <= 90 ? 90 : 365; setTab(days); }
+    if (days === 1) { days = 7; setTab(7); }
+    load();
   }
   $("tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    days = +b.dataset.d;
-    Array.prototype.forEach.call($("tabs").children, function (x) { x.classList.toggle("on", x === b); });
+    days = +b.dataset.d; day = null;
+    setTab(days);
     load();
   });
+  $("pick").max = today();
+  $("pick").addEventListener("change", function () { if (this.value) openDay(this.value); });
+  $("chart").addEventListener("click", function (e) {
+    var r = e.target.closest("rect.hit"); if (!r || !lastPeriod) return;
+    var d = lastPeriod.perDay[+r.getAttribute("data-i")].d;
+    if (d === day) { day = null; load(); } else openDay(d); // повторное нажатие — снова весь период
+  });
+  $("prevDay").addEventListener("click", function () { openDay(shift(day, -1)); });
+  $("nextDay").addEventListener("click", function () { openDay(shift(day, 1)); });
+  $("allDays").addEventListener("click", function () { day = null; load(); });
   function login() {
     $("err").textContent = "";
     fetch("api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("pw").value }) })
@@ -176,7 +247,7 @@
   }
   $("go").addEventListener("click", login);
   $("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
-  window.addEventListener("resize", function () { if (last) render(last); });
+  window.addEventListener("resize", function () { if (last) render(last, lastPeriod); });
   load();
   setInterval(function () { if (!$("app").hidden && !document.hidden) load(); }, 60000);
 })();
