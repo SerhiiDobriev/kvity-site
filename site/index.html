@@ -36,6 +36,135 @@
   <script src="js/main.js?v=3.21" defer></script>
   <script src="js/video.js?v=1" defer></script>
   <script src="js/stats.js?v=1" defer></script>
+  <script type="application/ld+json" id="kvld">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://kvity.ro/#org",
+   "name": "KVITY flower studio",
+   "legalName": "KVITY FLORI S.R.L.",
+   "url": "https://kvity.ro/",
+   "logo": "https://kvity.ro/img/logo-light-360.png",
+   "telephone": "+40727244681",
+   "sameAs": [
+    "https://www.instagram.com/kvity_flori/",
+    "https://t.me/kvity_flori"
+   ]
+  },
+  {
+   "@type": "Florist",
+   "@id": "https://kvity.ro/#constanta",
+   "name": "KVITY Constanța",
+   "url": "https://kvity.ro/",
+   "image": "https://kvity.ro/img/og.jpg",
+   "telephone": "+40727244681",
+   "priceRange": "120–1000+ lei",
+   "currenciesAccepted": "RON",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Bulevardul Aurel Vlaicu 305",
+    "postalCode": "900001",
+    "addressLocality": "Constanța",
+    "addressRegion": "Constanța",
+    "addressCountry": "RO"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 44.2095337,
+    "longitude": 28.6170152
+   },
+   "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJcfB7xanxukARjQSgXdOneUs",
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+     ],
+     "opens": "09:00",
+     "closes": "19:00"
+    }
+   ],
+   "areaServed": [
+    "Constanța",
+    "Mamaia",
+    "Năvodari"
+   ],
+   "parentOrganization": {
+    "@id": "https://kvity.ro/#org"
+   }
+  },
+  {
+   "@type": "Florist",
+   "@id": "https://kvity.ro/#navodari",
+   "name": "KVITY Mamaia · Năvodari",
+   "url": "https://kvity.ro/",
+   "image": "https://kvity.ro/img/og.jpg",
+   "telephone": "+40727244681",
+   "priceRange": "120–1000+ lei",
+   "currenciesAccepted": "RON",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Strada Prelungirea D12 nr. 6BIS, Bloc C2",
+    "postalCode": "905700",
+    "addressLocality": "Năvodari",
+    "addressRegion": "Constanța",
+    "addressCountry": "RO"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 44.304458,
+    "longitude": 28.6256995
+   },
+   "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJ9bsDKWH3ukAR1lI4RegLZtQ",
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+     ],
+     "opens": "09:00",
+     "closes": "19:00"
+    }
+   ],
+   "areaServed": [
+    "Constanța",
+    "Mamaia",
+    "Năvodari"
+   ],
+   "parentOrganization": {
+    "@id": "https://kvity.ro/#org"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://kvity.ro/#site",
+   "url": "https://kvity.ro/",
+   "name": "KVITY",
+   "inLanguage": [
+    "ro",
+    "en",
+    "uk"
+   ],
+   "description": "Buchete de autor din flori proaspete de import, buchete de mireasă, coșuri și baloane cu heliu. Livrare în Constanța și Mamaia.",
+   "publisher": {
+    "@id": "https://kvity.ro/#org"
+   }
+  }
+ ]
+}</script>
 </head>
 <body>
 
@@ -65,7 +194,7 @@
       <span class="logo__sub">flower studio</span>
     </a>
     <nav class="header__nav" aria-label="Main">
-      <a href="#works" data-i18n="nav.works">Lucrări</a>
+      <a href="#works" data-i18n="nav.works">Buchete</a>
       <a href="#balloons" data-i18n="nav.balloons">Baloane</a>
       <a href="#studios" data-i18n="nav.studios">Studiouri</a>
     </nav>
@@ -90,7 +219,7 @@
           <span class="display hero__line" style="--d:1" data-i18n-html="hero.title">Flori cu personalitate.<br>Floristică modernă.<br><em>Stil propriu.</em></span>
         </h1>
         <p class="label hero__est hero__line" style="--d:2">KVITY — est. 2022</p>
-        <p class="hero__sub hero__line" style="--d:2" data-i18n-html="hero.sub"></p>
+        <p class="hero__sub hero__line" style="--d:2" data-i18n-html="hero.sub">La KVITY, florile devin mai mult decât un cadou — devin o emoție, o poveste și o formă de expresie. Combinăm flori proaspete, design contemporan și atenție pentru fiecare detaliu, creând buchete cu un stil aparte, pentru momente care merită să fie memorate.<br>Livrăm în Constanța și Mamaia sau te așteptăm să ridici comanda din studiourile noastre.</p>
         <div class="hero__actions hero__line" style="--d:3">
           <a href="#order" class="btn btn--dark"><span data-i18n="hero.ctaOrder">Comandă</span></a>
           <a href="#works" class="btn btn--line"><span data-i18n="hero.ctaWorks">Vezi lucrările</span></a>
@@ -108,11 +237,11 @@
     <section class="works section" id="works">
       <div class="head">
         <p class="label reveal" data-i18n="gallery.kicker">Lucrările noastre</p>
-        <h2 class="display reveal" data-i18n-html="gallery.title"></h2>
+        <h2 class="display reveal" data-i18n-html="gallery.title">Fiecare buchet<br>este <em>unic</em></h2>
       </div>
       <div class="filters" id="filters" role="tablist"></div>
       <div class="gallery" id="gallery"></div>
-      <p class="note reveal"><svg aria-hidden="true"><use href="#kv-flower"/></svg><span data-i18n="gallery.note"></span></p>
+      <p class="note reveal"><svg aria-hidden="true"><use href="#kv-flower"/></svg><span data-i18n="gallery.note">Fiecare buchet KVITY este o lucrare de autor, creată din flori proaspete de sezon. Compoziția poate varia în funcție de sezon și de florile disponibile, așa că poate diferi de exemplu. Păstrăm însă stilul buchetului, gama de culori și estetica generală. Înainte de livrare trimitem obligatoriu o fotografie a buchetului gata, pentru aprobare.</span></p>
     </section>
 
     <!-- Історія одного букета: 6 роликов Алины (тексты и ролики — js/video.js) -->
@@ -128,32 +257,32 @@
     <!-- Шары -->
     <section class="balloons" id="balloons">
       <div class="balloons__media">
-        <div class="balloons__img balloons__img--main reveal-img"><img src="img/g16-flori-si-baloane-surpriza-s.webp" alt="" data-i18n-alt="alts.balloonsMain" loading="lazy" width="640" height="853"></div>
-        <div class="balloons__img balloons__img--side reveal-img" style="--delay:.15s"><img src="img/g04-baloane-heliu-piersica-s.webp" alt="" data-i18n-alt="alts.balloonsSide" loading="lazy" width="640" height="853"></div>
+        <div class="balloons__img balloons__img--main reveal-img"><img src="img/g16-flori-si-baloane-surpriza-s.webp" alt="Baloane cu heliu și coșuri cu flori pentru o surpriză — KVITY, Constanța" data-i18n-alt="alts.balloonsMain" loading="lazy" width="640" height="853"></div>
+        <div class="balloons__img balloons__img--side reveal-img" style="--delay:.15s"><img src="img/g04-baloane-heliu-piersica-s.webp" alt="Baloane cu heliu în nuanță de piersică — KVITY, Constanța și Mamaia" data-i18n-alt="alts.balloonsSide" loading="lazy" width="640" height="853"></div>
       </div>
       <div class="balloons__text">
         <p class="label reveal" data-i18n="balloons.kicker">Baloane</p>
-        <h2 class="display reveal" data-i18n-html="balloons.title"></h2>
-        <p class="reveal" data-i18n="balloons.text"></p>
+        <h2 class="display reveal" data-i18n-html="balloons.title">Baloanele —<br><em>completarea perfectă a florilor</em></h2>
+        <p class="reveal" data-i18n="balloons.text">Adaugă și mai multă bucurie buchetului! Baloane cu heliu, cifre, inimi și compoziții stilate, în nuanțe care se potrivesc cu darul tău floral.</p>
         <ul class="ticks reveal" id="balloonList"></ul>
-        <p class="reveal"><small data-i18n="balloons.note"></small></p>
+        <p class="reveal"><small data-i18n="balloons.note">*Baloanele sunt disponibile doar de la studioul nostru din Mamaia.</small></p>
       </div>
     </section>
 
     <!-- О студии -->
     <section class="about section">
-      <div class="about__media reveal-img"><img src="img/buchet-trandafiri-albi-florarie-constanta.webp?v=2" alt="" data-i18n-alt="alts.about" loading="lazy" width="959" height="1280"></div>
+      <div class="about__media reveal-img"><img src="img/buchet-trandafiri-albi-florarie-constanta.webp?v=2" alt="Buchet de trandafiri albi și crem în mâinile floristei — florăria KVITY, Constanța" data-i18n-alt="alts.about" loading="lazy" width="959" height="1280"></div>
       <div class="about__text">
         <p class="label reveal" data-i18n="about.kicker">Despre studio</p>
-        <h2 class="display reveal" data-i18n-html="about.title"></h2>
-        <p class="reveal" data-i18n="about.p1"></p>
-        <p class="reveal" data-i18n="about.p2"></p>
-        <p class="reveal" data-i18n="about.p3"></p>
-        <p class="reveal" data-i18n="about.p4"></p>
+        <h2 class="display reveal" data-i18n-html="about.title">Prima florărie <em>ucraineană</em><br>din Constanța</h2>
+        <p class="reveal" data-i18n="about.p1">Povestea KVITY a început în 2022. De atunci, ne-am conturat propriul stil floral, în care îmbinăm rădăcinile ucrainene cu estetica modernă și atenția pentru fiecare detaliu.</p>
+        <p class="reveal" data-i18n="about.p2">Astăzi, KVITY înseamnă două studiouri florale, unul în Constanța și unul în Mamaia, unite de aceeași viziune asupra frumuseții și de dragostea pentru flori.</p>
+        <p class="reveal" data-i18n="about.p3">Alegem flori deosebite, creăm buchete cu personalitate și acordăm atenție fiecărui detaliu — de la armonia culorilor până la ambalaj și panglică.</p>
+        <p class="reveal" data-i18n="about.p4">La KVITY nu există buchete standard. Fiecare aranjament este creat individual de floriștii noștri, din flori proaspete, ținând cont de dorințele tale, de sezon și de frumusețea naturală a fiecărei flori.</p>
         <dl class="stats reveal">
           <div><dt>5.0<svg aria-hidden="true"><use href="#i-star"/></svg></dt><dd data-i18n="about.stat1">rating Google</dd></div>
           <div><dt>2</dt><dd data-i18n="about.stat2">studiouri</dd></div>
-          <div><dt>7/7</dt><dd data-i18n="about.stat3">deschis zilnic</dd></div>
+          <div><dt>7/7</dt><dd data-i18n="about.stat3">deschis zilnic, 9:00–19:00</dd></div>
         </dl>
       </div>
     </section>
@@ -162,7 +291,7 @@
     <section class="how section">
       <div class="head">
         <p class="label reveal" data-i18n="how.kicker">Cum comanzi</p>
-        <h2 class="display reveal" data-i18n-html="how.title"></h2>
+        <h2 class="display reveal" data-i18n-html="how.title">Buchetul tău perfect —<br><em>în patru pași</em></h2>
       </div>
       <ol class="steps" id="steps"></ol>
     </section>
@@ -171,9 +300,9 @@
     <section class="order section" id="order">
       <div class="order__head">
         <p class="label reveal" data-i18n="form.kicker">Comandă</p>
-        <h2 class="display reveal" data-i18n-html="form.title"></h2>
-        <p class="order__sub reveal" data-i18n="form.sub"></p>
-        <div class="order__visual reveal-img"><img src="img/lalele-roz-florarie-constanta.webp" alt="" data-i18n-alt="alts.tulips" loading="lazy" width="959" height="1280"></div>
+        <h2 class="display reveal" data-i18n-html="form.title">Creează-ți<br><em>buchetul perfect</em></h2>
+        <p class="order__sub reveal" data-i18n="form.sub">Spune-ne ce îți dorești, iar noi ne ocupăm de rest. Alege ocazia, gama de culori și bugetul — floriștii noștri vor crea buchetul special pentru tine. După ce primim cererea, te contactăm pe messenger pentru a stabili detaliile comenzii.</p>
+        <div class="order__visual reveal-img"><img src="img/lalele-roz-florarie-constanta.webp" alt="Lalele roz proaspete — florăria KVITY, Constanța și Mamaia" data-i18n-alt="alts.tulips" loading="lazy" width="959" height="1280"></div>
       </div>
 
       <form class="form reveal" id="orderForm" novalidate>
@@ -186,15 +315,15 @@
           <button type="button" class="ref__remove" id="refRemove"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
-        <fieldset class="field"><legend data-i18n="form.what">Ce dorești</legend><div class="chips" id="whatChips"></div></fieldset>
-        <fieldset class="field"><legend data-i18n="form.occasion">Ocazia</legend><div class="chips" id="occasionChips"></div></fieldset>
+        <fieldset class="field"><legend data-i18n="form.what">Ce te interesează?</legend><div class="chips" id="whatChips"></div></fieldset>
+        <fieldset class="field"><legend data-i18n="form.occasion">Pentru ce ocazie?</legend><div class="chips" id="occasionChips"></div></fieldset>
         <fieldset class="field"><legend data-i18n="form.palette">Gama de culori</legend><div class="chips" id="paletteChips"></div></fieldset>
-        <fieldset class="field"><legend data-i18n="form.style">Stilul</legend><div class="chips" id="styleChips"></div></fieldset>
+        <fieldset class="field"><legend data-i18n="form.style">Ce stil ți se potrivește?</legend><div class="chips" id="styleChips"></div></fieldset>
         <fieldset class="field">
-          <legend data-i18n="form.budget">Bugetul</legend>
+          <legend data-i18n="form.budget">Bugetul tău</legend>
           <div class="chips" id="budgetChips"></div>
           <div class="custom-budget" id="customBudget" hidden>
-            <input type="number" inputmode="numeric" min="50" step="10" id="budgetCustom" data-i18n-ph="form.customPh">
+            <input type="number" inputmode="numeric" min="50" step="10" id="budgetCustom" data-i18n-ph="form.customPh" placeholder="Suma ta">
             <span data-i18n="form.currency">lei</span>
           </div>
         </fieldset>
@@ -214,19 +343,19 @@
             <button type="button" data-method="pickup" data-i18n="form.pickup">Ridicare din studio</button>
             <span class="segment__thumb" aria-hidden="true"></span>
           </div>
-          <div class="collapse is-open" id="deliveryBox"><div><p class="form__note"><small data-i18n="form.deliveryNote"></small></p>
-            <label class="input"><span data-i18n="form.address">Adresa de livrare</span><textarea id="address" rows="2" data-i18n-ph="form.addressPh"></textarea></label></div>
+          <div class="collapse is-open" id="deliveryBox"><div><p class="form__note"><small data-i18n="form.deliveryNote">*Livrarea se plătește separat, costul depinde de adresa destinatarului.</small></p>
+            <label class="input"><span data-i18n="form.address">Adresa de livrare</span><textarea id="address" rows="2" data-i18n-ph="form.addressPh" placeholder="Strada, nr., bloc, apartament, oraș"></textarea></label></div>
           </div>
-          <div class="collapse" id="pickupBox"><div><div class="chips" id="studioChips"></div><p class="form__note form__note--after" id="balloonsOnly" hidden><small data-i18n="form.balloonsOnly"></small></p></div></div>
+          <div class="collapse" id="pickupBox"><div><div class="chips" id="studioChips"></div><p class="form__note form__note--after" id="balloonsOnly" hidden><small data-i18n="form.balloonsOnly">Baloanele se comandă doar în studioul din Mamaia.</small></p></div></div>
         </fieldset>
 
         <fieldset class="field">
           <legend><span data-i18n="form.card">Text pentru card</span> <small data-i18n="form.optional">opțional</small></legend>
-          <label class="input"><textarea id="card" rows="2" maxlength="300" data-i18n-ph="form.cardPh"></textarea></label>
+          <label class="input"><textarea id="card" rows="2" maxlength="300" data-i18n-ph="form.cardPh" placeholder="De exemplu: La mulți ani, mamă!"></textarea></label>
         </fieldset>
 
         <fieldset class="field">
-          <legend data-i18n="form.contact">Datele tale</legend>
+          <legend data-i18n="form.contact">Datele destinatarului</legend>
           <div class="row">
             <label class="input"><span data-i18n="form.name">Numele</span><input type="text" id="name" autocomplete="off" required></label>
             <label class="input"><span data-i18n="form.phone">Telefon</span><input type="tel" id="phone" autocomplete="off" inputmode="tel" required></label>
@@ -237,7 +366,7 @@
           <button type="submit" class="btn btn--dark btn--wide" data-channel="wa"><svg aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="form.submit">Trimite pe WhatsApp</span></button>
           <button type="submit" class="btn btn--line btn--wide" data-channel="tg" hidden><svg aria-hidden="true"><use href="#i-send"/></svg><span data-i18n="form.submitTg">Trimite pe Telegram</span></button>
         </div>
-        <p class="form__hint" data-i18n="form.hint"></p>
+        <p class="form__hint" data-i18n="form.hint">Mesajul va fi pregătit automat — tu doar confirmi trimiterea.</p>
       </form>
     </section>
 
@@ -245,29 +374,29 @@
     <section class="studios section" id="studios">
       <div class="head">
         <p class="label reveal" data-i18n="studios.kicker">Studiourile noastre</p>
-        <h2 class="display reveal" data-i18n-html="studios.title"></h2>
-        <p class="studios__lead reveal" data-i18n="studios.lead"></p>
+        <h2 class="display reveal" data-i18n-html="studios.title">Două studiouri.<br><em>O singură iubire pentru flori</em></h2>
+        <p class="studios__lead reveal" data-i18n="studios.lead">Te așteptăm în studiourile noastre din Constanța și Mamaia.</p>
       </div>
-      <div class="studios__grid" id="studiosGrid"></div>
+      <div class="studios__grid" id="studiosGrid"><!--ssr--><article class="studio reveal" style="--delay:0s" data-id="constanta"><div class="studio__body"><h3>Constanța</h3><p class="studio__line"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Bulevardul Aurel Vlaicu 305, 900001 Constanța</span></p><p class="studio__line"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Zilnic, 09:00–19:00</span></p><div class="studio__actions"><a class="btn btn--dark" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=44.2095337,28.6170152&amp;destination_place_id=ChIJcfB7xanxukARjQSgXdOneUs"><svg aria-hidden="true"><use href="#i-route"/></svg><span>Traseu</span></a><a class="btn btn--line" href="tel:+40727244681"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>Sună</span></a></div></div><div class="map" data-i="0"><svg aria-hidden="true"><use href="#i-pin"/></svg></div></article><article class="studio reveal" style="--delay:0.12s" data-id="navodari"><div class="studio__body"><h3>Mamaia · Năvodari</h3><p class="studio__line"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Strada Prelungirea D12 nr. 6BIS, Bloc C2, 905700 Năvodari</span></p><p class="studio__line"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Zilnic, 09:00–19:00</span></p><div class="studio__actions"><a class="btn btn--dark" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=44.304458,28.6256995&amp;destination_place_id=ChIJ9bsDKWH3ukAR1lI4RegLZtQ"><svg aria-hidden="true"><use href="#i-route"/></svg><span>Traseu</span></a><a class="btn btn--line" href="tel:+40727244681"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>Sună</span></a></div></div><div class="map" data-i="1"><svg aria-hidden="true"><use href="#i-pin"/></svg></div></article><!--/ssr--></div>
     </section>
 
     <!-- Отзывы: только реальные рейтинги Google -->
     <section class="reviews section">
       <div class="head">
         <p class="label reveal" data-i18n="reviews.kicker">Recenzii</p>
-        <h2 class="display reveal" data-i18n-html="reviews.title"></h2>
+        <h2 class="display reveal" data-i18n-html="reviews.title">Ne recomandă<br><em>clienții</em></h2>
       </div>
       <div class="ratings" id="ratings"></div>
       <div class="reviews__track" id="reviewsTrack"></div>
-      <div class="center reveal"><a class="btn btn--line" id="readReviews" target="_blank" rel="noopener"><span data-i18n="reviews.read">Citește recenziile pe Google</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <div class="center reveal"><a class="btn btn--line" id="readReviews" target="_blank" rel="noopener"><span data-i18n="reviews.read">Toate recenziile pe Google</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </section>
 
     <!-- Финал -->
     <section class="cta">
-      <div class="cta__bg"><img src="img/buchete-hortensii-trandafiri-constanta.webp?v=2" alt="" data-i18n-alt="alts.cta" loading="lazy" width="960" height="1280"></div>
+      <div class="cta__bg"><img src="img/buchete-hortensii-trandafiri-constanta.webp?v=2" alt="Buchete de hortensii și trandafiri pregătite pentru livrare — KVITY, Constanța" data-i18n-alt="alts.cta" loading="lazy" width="960" height="1280"></div>
       <div class="cta__inner">
-        <h2 class="display reveal" data-i18n-html="cta.title"></h2>
-        <p class="reveal" data-i18n="cta.sub"></p>
+        <h2 class="display reveal" data-i18n-html="cta.title">Nu aștepta o ocazie specială<br><em>ca să dăruiești flori</em></h2>
+        <p class="reveal" data-i18n="cta.sub">Alege buchetul preferat, iar noi ne ocupăm de restul.</p>
         <div class="reveal"><a href="#order" class="btn btn--light"><span data-i18n="cta.btn">Comandă</span></a></div>
       </div>
     </section>
@@ -281,11 +410,11 @@
           <span class="logo__tag">your happy moments and memories</span>
         </a>
       </div>
-      <div><h3 data-i18n="footer.contacts">Contacte</h3><ul class="footer__list" id="footerContacts"></ul></div>
-      <div><h3 data-i18n="footer.follow">Urmărește-ne</h3><div class="socials" id="socials"></div></div>
-      <div><h3 data-i18n="footer.legal">Informații legale</h3><ul class="footer__list footer__list--small" id="legal"></ul></div>
+      <div><h3 data-i18n="footer.contacts">Contacte</h3><ul class="footer__list" id="footerContacts"><!--ssr--><li><a href="tel:+40727244681"><svg aria-hidden="true"><use href="#i-phone"/></svg>+40 727 244 681</a></li><li><a href="https://wa.me/40727244681" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a></li><li><a href="https://t.me/kvity_flori" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-send"/></svg>Telegram</a></li><li><a href="https://www.google.com/maps/place/?q=place_id:ChIJcfB7xanxukARjQSgXdOneUs" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Constanța</a></li><li><a href="https://www.google.com/maps/place/?q=place_id:ChIJ9bsDKWH3ukAR1lI4RegLZtQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Mamaia · Năvodari</a></li><!--/ssr--></ul></div>
+      <div><h3 data-i18n="footer.follow">Urmărește-ne</h3><div class="socials" id="socials"><!--ssr--><a href="https://www.instagram.com/kvity_flori/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-insta"/></svg></a><a href="https://t.me/kvity_flori" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true"><use href="#i-send"/></svg></a><a href="https://wa.me/40727244681" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-chat"/></svg></a><!--/ssr--></div></div>
+      <div><h3 data-i18n="footer.legal">Informații legale</h3><ul class="footer__list footer__list--small" id="legal"><!--ssr--><li>KVITY FLORI S.R.L.</li><li>C.U.I.: 49267079</li><li>Nr. Reg. Com.: J2023023757409</li><li>Sediu social: București, Sector 2, Aleea Pantelimon nr. 6, bl. 8, sc. 1, et. 3, ap. 29</li><li><a href="/confidentialitate.html?lang=ro">Politica de confidențialitate</a></li><li><a href="/termeni.html?lang=ro">Termeni și condiții</a></li><li><a href="https://anpc.ro/" target="_blank" rel="noopener">ANPC</a> · <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener">Soluționarea alternativă a litigiilor</a></li><li class="footer__note">Hărțile Google de pe această pagină pot salva cookie-uri în browser.</li><!--/ssr--></ul></div>
     </div>
-    <div class="footer__bottom"><span>© <span id="year">2026</span> KVITY flower studio. <span data-i18n="footer.rights"></span></span><span class="footer__credit" id="credit"></span></div>
+    <div class="footer__bottom"><span>© <span id="year">2026</span> KVITY flower studio. <span data-i18n="footer.rights">Toate drepturile rezervate.</span></span><span class="footer__credit" id="credit"></span></div>
   </footer>
 
   <!-- Липкая панель (телефон) -->
@@ -297,9 +426,9 @@
 
   <!-- Просмотр фото -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" hidden>
-    <button class="lightbox__btn lightbox__close" id="lbClose" type="button" data-i18n-aria="gallery.close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-    <button class="lightbox__btn lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" data-i18n-aria="gallery.prev"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
-    <button class="lightbox__btn lightbox__nav lightbox__nav--next" id="lbNext" type="button" data-i18n-aria="gallery.next"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+    <button class="lightbox__btn lightbox__close" id="lbClose" type="button" data-i18n-aria="gallery.close" aria-label="Închide"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button class="lightbox__btn lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" data-i18n-aria="gallery.prev" aria-label="Anterior"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+    <button class="lightbox__btn lightbox__nav lightbox__nav--next" id="lbNext" type="button" data-i18n-aria="gallery.next" aria-label="Următor"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
     <figure class="lightbox__figure">
       <img id="lbImg" src="" alt="">
       <figcaption><span class="lightbox__count" id="lbCount"></span><span id="lbCaption"></span></figcaption>

@@ -39,6 +39,135 @@
   <script src="/js/main.js?v=3.21" defer></script>
   <script src="/js/video.js?v=1" defer></script>
   <script src="/js/stats.js?v=1" defer></script>
+  <script type="application/ld+json" id="kvld">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://kvity.ro/#org",
+   "name": "KVITY flower studio",
+   "legalName": "KVITY FLORI S.R.L.",
+   "url": "https://kvity.ro/",
+   "logo": "https://kvity.ro/img/logo-light-360.png",
+   "telephone": "+40727244681",
+   "sameAs": [
+    "https://www.instagram.com/kvity_flori/",
+    "https://t.me/kvity_flori"
+   ]
+  },
+  {
+   "@type": "Florist",
+   "@id": "https://kvity.ro/#constanta",
+   "name": "KVITY Constanța",
+   "url": "https://kvity.ro/en/",
+   "image": "https://kvity.ro/img/og.jpg",
+   "telephone": "+40727244681",
+   "priceRange": "120–1000+ lei",
+   "currenciesAccepted": "RON",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Bulevardul Aurel Vlaicu 305",
+    "postalCode": "900001",
+    "addressLocality": "Constanța",
+    "addressRegion": "Constanța",
+    "addressCountry": "RO"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 44.2095337,
+    "longitude": 28.6170152
+   },
+   "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJcfB7xanxukARjQSgXdOneUs",
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+     ],
+     "opens": "09:00",
+     "closes": "19:00"
+    }
+   ],
+   "areaServed": [
+    "Constanța",
+    "Mamaia",
+    "Năvodari"
+   ],
+   "parentOrganization": {
+    "@id": "https://kvity.ro/#org"
+   }
+  },
+  {
+   "@type": "Florist",
+   "@id": "https://kvity.ro/#navodari",
+   "name": "KVITY Mamaia · Năvodari",
+   "url": "https://kvity.ro/en/",
+   "image": "https://kvity.ro/img/og.jpg",
+   "telephone": "+40727244681",
+   "priceRange": "120–1000+ lei",
+   "currenciesAccepted": "RON",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Strada Prelungirea D12 nr. 6BIS, Bloc C2",
+    "postalCode": "905700",
+    "addressLocality": "Năvodari",
+    "addressRegion": "Constanța",
+    "addressCountry": "RO"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 44.304458,
+    "longitude": 28.6256995
+   },
+   "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJ9bsDKWH3ukAR1lI4RegLZtQ",
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+     ],
+     "opens": "09:00",
+     "closes": "19:00"
+    }
+   ],
+   "areaServed": [
+    "Constanța",
+    "Mamaia",
+    "Năvodari"
+   ],
+   "parentOrganization": {
+    "@id": "https://kvity.ro/#org"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://kvity.ro/#site",
+   "url": "https://kvity.ro/",
+   "name": "KVITY",
+   "inLanguage": [
+    "ro",
+    "en",
+    "uk"
+   ],
+   "description": "Signature bouquets from fresh imported flowers, bridal bouquets, baskets and helium balloons. Delivery in Constanța and Mamaia.",
+   "publisher": {
+    "@id": "https://kvity.ro/#org"
+   }
+  }
+ ]
+}</script>
 </head>
 <body>
 
@@ -251,7 +380,7 @@
         <h2 class="display reveal" data-i18n-html="studios.title">Two studios.<br><em>One love for flowers</em></h2>
         <p class="studios__lead reveal" data-i18n="studios.lead">We look forward to seeing you at our studios in Constanța and Mamaia.</p>
       </div>
-      <div class="studios__grid" id="studiosGrid"></div>
+      <div class="studios__grid" id="studiosGrid"><!--ssr--><article class="studio reveal" style="--delay:0s" data-id="constanta"><div class="studio__body"><h3>Constanța</h3><p class="studio__line"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Bulevardul Aurel Vlaicu 305, 900001 Constanța</span></p><p class="studio__line"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Daily, 09:00–19:00</span></p><div class="studio__actions"><a class="btn btn--dark" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=44.2095337,28.6170152&amp;destination_place_id=ChIJcfB7xanxukARjQSgXdOneUs"><svg aria-hidden="true"><use href="#i-route"/></svg><span>Directions</span></a><a class="btn btn--line" href="tel:+40727244681"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>Call</span></a></div></div><div class="map" data-i="0"><svg aria-hidden="true"><use href="#i-pin"/></svg></div></article><article class="studio reveal" style="--delay:0.12s" data-id="navodari"><div class="studio__body"><h3>Mamaia · Năvodari</h3><p class="studio__line"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Strada Prelungirea D12 nr. 6BIS, Bloc C2, 905700 Năvodari</span></p><p class="studio__line"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Daily, 09:00–19:00</span></p><div class="studio__actions"><a class="btn btn--dark" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=44.304458,28.6256995&amp;destination_place_id=ChIJ9bsDKWH3ukAR1lI4RegLZtQ"><svg aria-hidden="true"><use href="#i-route"/></svg><span>Directions</span></a><a class="btn btn--line" href="tel:+40727244681"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>Call</span></a></div></div><div class="map" data-i="1"><svg aria-hidden="true"><use href="#i-pin"/></svg></div></article><!--/ssr--></div>
     </section>
 
     <!-- Отзывы: только реальные рейтинги Google -->
@@ -284,9 +413,9 @@
           <span class="logo__tag">your happy moments and memories</span>
         </a>
       </div>
-      <div><h3 data-i18n="footer.contacts">Contacts</h3><ul class="footer__list" id="footerContacts"></ul></div>
-      <div><h3 data-i18n="footer.follow">Follow us</h3><div class="socials" id="socials"></div></div>
-      <div><h3 data-i18n="footer.legal">Legal</h3><ul class="footer__list footer__list--small" id="legal"></ul></div>
+      <div><h3 data-i18n="footer.contacts">Contacts</h3><ul class="footer__list" id="footerContacts"><!--ssr--><li><a href="tel:+40727244681"><svg aria-hidden="true"><use href="#i-phone"/></svg>+40 727 244 681</a></li><li><a href="https://wa.me/40727244681" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a></li><li><a href="https://t.me/kvity_flori" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-send"/></svg>Telegram</a></li><li><a href="https://www.google.com/maps/place/?q=place_id:ChIJcfB7xanxukARjQSgXdOneUs" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Constanța</a></li><li><a href="https://www.google.com/maps/place/?q=place_id:ChIJ9bsDKWH3ukAR1lI4RegLZtQ" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Mamaia · Năvodari</a></li><!--/ssr--></ul></div>
+      <div><h3 data-i18n="footer.follow">Follow us</h3><div class="socials" id="socials"><!--ssr--><a href="https://www.instagram.com/kvity_flori/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-insta"/></svg></a><a href="https://t.me/kvity_flori" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true"><use href="#i-send"/></svg></a><a href="https://wa.me/40727244681" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-chat"/></svg></a><!--/ssr--></div></div>
+      <div><h3 data-i18n="footer.legal">Legal</h3><ul class="footer__list footer__list--small" id="legal"><!--ssr--><li>KVITY FLORI S.R.L.</li><li>C.U.I.: 49267079</li><li>Nr. Reg. Com.: J2023023757409</li><li>Registered office: București, Sector 2, Aleea Pantelimon nr. 6, bl. 8, sc. 1, et. 3, ap. 29</li><li><a href="/confidentialitate.html?lang=en">Privacy policy</a></li><li><a href="/termeni.html?lang=en">Terms and conditions</a></li><li><a href="https://anpc.ro/" target="_blank" rel="noopener">ANPC</a> · <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener">Alternative dispute resolution</a></li><li class="footer__note">The Google Maps on this page may store cookies in your browser.</li><!--/ssr--></ul></div>
     </div>
     <div class="footer__bottom"><span>© <span id="year">2026</span> KVITY flower studio. <span data-i18n="footer.rights">All rights reserved.</span></span><span class="footer__credit" id="credit"></span></div>
   </footer>
