@@ -40,13 +40,15 @@
   if (document.readyState === "complete") setTimeout(pageview, 300);
   else window.addEventListener("load", function () { setTimeout(pageview, 300); });
 
-  // Нажатия: звонок, чат, маршрут, Instagram, разделы, «Показати ще», фото, язык
+  // Нажатия: подпись разработчика, звонок, чат, маршрут, Instagram, разделы, «Показати ще», фото, язык
   document.addEventListener("click", function (e) {
     var el = e.target.closest && e.target.closest("a, button");
     if (!el) return;
     var href = el.getAttribute("href") || "";
     var name = "";
-    if (/^tel:/.test(href)) name = "call";
+    // подпись разработчика внизу — отдельно, чтобы не путать с чатом студии
+    if (el.closest("#credit")) name = /wa\.me/.test(href) ? "credit_wa" : "credit_tg";
+    else if (/^tel:/.test(href)) name = "call";
     else if (/wa\.me|whatsapp/.test(href)) name = "chat_wa";
     else if (/t\.me\//.test(href)) name = "chat_tg";
     else if (/google\.[a-z.]+\/maps\/dir/.test(href)) name = "route";
