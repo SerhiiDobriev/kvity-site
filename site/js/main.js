@@ -20,8 +20,9 @@
   cfg.gallery.forEach(function (g) { byId[g.id] = g; });
   // KV_BASE: копии сайта в подпапках (/v3/) берут фото из общей папки img/
   var file = function (id) { var g = byId[id]; return (window.KV_BASE || "") + "img/" + id + (g && g.slug ? "-" + g.slug : ""); };
-  var small = function (id) { return file(id) + "-s.webp"; };
-  var large = function (id) { return file(id) + ".webp"; };
+  // thumb/img — готовые адреса фото, опубликованных Алиной из конструктора (/live/site.js)
+  var small = function (id) { var g = byId[id]; return (g && g.thumb) || file(id) + "-s.webp"; };
+  var large = function (id) { var g = byId[id]; return (g && g.img) || file(id) + ".webp"; };
 
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -117,7 +118,7 @@
     $("#cats").style.setProperty("--n", shownCats().length);
     $("#cats").innerHTML = shownCats().map(function (c) {
       return '<button type="button" class="cat reveal" data-cat="' + c + '">' +
-        '<img src="' + small(coverOf(c)) + '" alt="" loading="lazy" width="640" height="853">' +
+        '<img src="' + ((cfg.coverUrls || {})[c] || small(coverOf(c))) + '" alt="" loading="lazy" width="640" height="853">' +
         "<span>" + esc(t("cats." + c)) + "</span></button>";
     }).join("");
   }

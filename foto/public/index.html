@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#FBF9F7">
   <title>KVITY · Фото для сайту</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=2">
+  <link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
   <header class="top">
     <div class="top__title">Фото для сайту <small id="status"></small></div>
     <div class="seg" id="device" title="Як виглядатиме"><button type="button" data-w="390" class="is-on">Телефон</button><button type="button" data-w="0">Комп'ютер</button></div>
     <button type="button" class="btn btn--line" id="modeBtn">Переглянути</button>
-    <button type="button" class="btn" id="doneBtn">Готово</button>
+    <button type="button" class="btn" id="pubBtn">Опублікувати</button>
   </header>
 
   <div class="stage" id="stage"><iframe id="frame" title="Сайт KVITY"></iframe></div>
@@ -33,14 +33,13 @@
   <div class="hint" id="hint" hidden><span>Тепер торкніться місця на сайті</span><button type="button" id="hintCancel">Скасувати</button></div>
   <div class="menu" id="menu" hidden><button type="button" id="menuRemove">Прибрати фото</button><button type="button" id="menuCancel">Скасувати</button></div>
 
-  <div class="modal" id="doneModal" hidden>
+  <div class="modal" id="pubModal" hidden>
     <div class="modal__box">
-      <h2>Надіслати Сергію?</h2>
-      <p id="doneEmpty" class="muted"></p>
-      <p>Після цього можна й далі змінювати — тоді просто знову натисніть «Готово».</p>
+      <h2 id="pubTitle"></h2>
+      <div id="pubBody"></div>
       <div class="modal__actions">
-        <button type="button" class="btn btn--line" id="doneCancel">Ще подумаю</button>
-        <button type="button" class="btn" id="doneSend">Надіслати</button>
+        <button type="button" class="btn btn--line" id="pubBack">Скасувати</button>
+        <button type="button" class="btn btn--go" id="pubNext">Далі</button>
       </div>
     </div>
   </div>
@@ -58,6 +57,6 @@
   <div class="drop" id="drop" hidden><span>Відпустіть, щоб додати фото</span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

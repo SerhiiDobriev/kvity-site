@@ -1,7 +1,8 @@
 /*
- * KVITY — конструктор фото. Внутри — настоящий сайт (та же страница, что на kvity.tutormate.site),
- * её фото перетаскиваются прямо на картинки сайта, подписи под букетами правятся на месте.
- * Живой сайт не меняется: раскладка хранится на сервере конструктора, «Готово» отдаёт её Сергею.
+ * KVITY — конструктор фото. Внутри — настоящий сайт (та же страница, что на kvity.ro),
+ * её фото перетаскиваются прямо на картинки сайта, подписи под букетами правятся на месте на трёх языках (UA/RO/EN).
+ * Правки — черновик на сервере конструктора. «Опублікувати» (три подтверждения) выкладывает черновик на живой сайт,
+ * «Повернути попередню версію» — откатывает последнюю публикацию.
  */
 (function () {
   "use strict";
@@ -13,7 +14,6 @@
   var CAT_NAME = {}; CATS.forEach(function (c) { CAT_NAME[c[0]] = c[1]; });
   // Постоянные фото сайта: место → [селектор, название, размер файла]
   var FIXED = {
-    hero: [".hero__media img", "Перший екран", ""],
     balloonsMain: [".balloons__img--main img", "Кулі: велике фото", "-s"],
     balloonsSide: [".balloons__img--side img", "Кулі: мале фото", "-s"],
     about: [".about__media img", "Про нас", ""],
@@ -21,7 +21,11 @@
     cta: [".cta__bg img", "Фон унизу сторінки", ""]
   };
 
-  var S = { version: 0, photos: [], layout: { single: {}, gallery: [] }, done: null };
+  var S = { version: 0, lv: 0, photos: [], layout: { single: {}, gallery: [] }, done: null, published: null, history: [] };
+  // Язык подписей, которые она сейчас правит: ua → g.cap, ro → g.ro, en → g.en
+  var LANGS = { ua: ["cap", "UA", "Додайте підпис українською…"], ro: ["ro", "RO", "Підпис румунською…"], en: ["en", "EN", "Підпис англійською…"] };
+  var capLang = "ua";
+  try { if (LANGS[localStorage.getItem("kvf-caplang")]) capLang = localStorage.getItem("kvf-caplang"); } catch (e) { /* нет */ }
   var mode = "edit";      // edit | preview
   var gFilter = "all";    // фильтр галереи в режиме правки
   var sel = null;         // выбранное касанием фото из полоски: pid
@@ -34,6 +38,7 @@
     opt = opt || {};
     return fetch("api/" + path, Object.assign({ credentials: "same-origin" }, opt)).then(function (r) {
       if (r.status === 403) { showLogin(); throw new Error("login"); }
+      if (r.status === 409) { reloadStale(); throw new Error("stale"); }
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
     });
@@ -43,21 +48,30 @@
   function save() {
     if (saving) { saveTimer = setTimeout(save, 400); return; }
     saving = true; dirty = false;
-    api("state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: S.layout }) })
-      .then(function (r) { S.version = r.version; if (!dirty) status("Збережено"); })
-      .catch(function () { status("Не збереглося — перевірте інтернет"); dirty = true; saveTimer = setTimeout(save, 4000); })
+    api("state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: S.layout, base: S.lv }) })
+      .then(function (r) { S.version = r.version; S.lv = r.lv; if (!dirty) renderDone(); })
+      .catch(function (e) {
+        if (e.message === "stale" || e.message === "login") return;
+        status("Не збереглося — перевірте інтернет"); dirty = true; saveTimer = setTimeout(save, 4000);
+      })
       .then(function () { saving = false; });
+  }
+  // Раскладку успели поменять с другого устройства (или Сергей) — берём свежую с сервера
+  function reloadStale() {
+    clearTimeout(saveTimer); dirty = false;
+    api("state").then(function (st) { setState(st); renderAll(); toast("Оновлено: тут були новіші зміни з іншого пристрою"); }).catch(function () {});
   }
   function setState(st) {
     S = st;
     S.layout = S.layout || {};
     S.layout.single = S.layout.single || {};
     if (!Array.isArray(S.layout.gallery)) S.layout.gallery = [];
+    S.history = S.history || [];
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState !== "visible" || dirty || saving || drag || uploading.length) return;
     if (D && D.activeElement && D.activeElement.classList && D.activeElement.classList.contains("kve-cap")) return;
-    api("state").then(function (st) { if (st.version > S.version) { setState(st); renderAll(); } }).catch(function () {});
+    api("state").then(function (st) { if (st.version > S.version || st.lv !== S.lv) { setState(st); renderAll(); } }).catch(function () {});
   });
 
   /* ================= Мелочи ================= */
@@ -96,28 +110,31 @@
       }).catch(function () { toast("Не вдалося відкрити сайт"); });
   }
   function buildDoc(html) {
-    var L = S.layout, d = { mode: mode, fixed: {}, PH: PH_EMPTY };
+    // Как на живом сайте после публикации: где она ничего не поставила — остаётся то, что сейчас на сайте
+    var L = S.layout, d = { mode: mode, fixed: {}, covers: {}, gallery: [], caps: { ua: {}, ro: {}, en: {} } };
     if (mode === "preview") {
-      d.gallery = L.gallery.map(function (g, i) { return { id: "c" + i, slug: g.p || "", cat: g.cat, na: g.na ? 1 : 0 }; });
-      d.caps = {}; L.gallery.forEach(function (g, i) { d.caps["c" + i] = g.cap || ""; });
-      d.covers = {};
-      CATS.forEach(function (c) {
-        var first = L.gallery.filter(function (g) { return g.cat === c[0] && g.p; })[0];
-        d.covers[c[0]] = L.single["cover-" + c[0]] || (first && first.p) || "none";
+      L.gallery.forEach(function (g, i) {
+        if (!g.p) return;
+        d.gallery.push({ id: "c" + i, cat: g.cat, na: g.na ? 1 : 0, thumb: small(g.p), img: big(g.p) });
+        Object.keys(LANGS).forEach(function (l) { d.caps[l]["c" + i] = g[LANGS[l][0]] || ""; });
       });
-      Object.keys(FIXED).forEach(function (k) { d.fixed[k] = L.single[k] ? "/foto/img/" + L.single[k] + FIXED[k][2] + ".jpg" : PH_EMPTY; });
+      CATS.forEach(function (c) { var pid = L.single["cover-" + c[0]]; if (pid) d.covers[c[0]] = small(pid); });
+      Object.keys(FIXED).forEach(function (k) { if (L.single[k]) d.fixed[k] = "/foto/img/" + L.single[k] + FIXED[k][2] + ".jpg"; });
     }
-    // Перед main.js: её галерея и обложки вместо нынешних
+    // Перед main.js: её галерея и обложки вместо нынешних. Обложки сайта, которые указывают на фото галереи, — готовыми адресами.
     var over = "(function(){var D=" + JSON.stringify(d) + ",F=" + JSON.stringify(FIXED) + ",c=window.KVITY_CONFIG,I=window.KVITY_I18N;" +
-      "if(D.mode==='preview'){c.gallery=D.gallery;c.categoryCovers=D.covers;" +
-      "Object.keys(I).forEach(function(l){I[l].gallery=I[l].gallery||{};I[l].gallery.captions=Object.assign({},I[l].gallery.captions,D.caps);});}" +
-      "else{c.gallery=[];c.categoryCovers={};c.categories.forEach(function(k){c.categoryCovers[k]='none';});}" +
-      "Object.keys(F).forEach(function(k){var el=document.querySelector(F[k][0]);if(!el)return;el.removeAttribute('srcset');el.removeAttribute('loading');" +
-      "el.src=D.fixed[k]||D.PH;});})();";
+      "var by={};c.gallery.forEach(function(g){by[g.id]=g;});c.coverUrls={};" +
+      "c.categories.forEach(function(k){var id=(c.categoryCovers||{})[k],g=by[id];if(g)c.coverUrls[k]='/img/'+id+(g.slug?'-'+g.slug:'')+'-s.webp';});" +
+      "Object.keys(D.covers).forEach(function(k){c.coverUrls[k]=D.covers[k];});" +
+      "c.gallery=D.gallery;" +
+      "Object.keys(I).forEach(function(l){I[l].gallery=I[l].gallery||{};I[l].gallery.captions=D.caps[l]||{};});" +
+      "Object.keys(F).forEach(function(k){var el=document.querySelector(F[k][0]);if(!el)return;el.removeAttribute('loading');" +
+      "if(D.fixed[k]){el.removeAttribute('srcset');el.src=D.fixed[k];}});})();";
     var blob = URL.createObjectURL(new Blob([over], { type: "text/javascript" }));
-    var head = '<base href="' + location.origin + '/"><script>window.KV_BASE="/foto/";' + (mode === "edit" ? "window.KV_ALL_CATS=1;" : "") +
-      // язык — украинский, и выбор языка здесь не сохраняется на её настоящем сайте
-      'try{var gi=Storage.prototype.getItem,si=Storage.prototype.setItem;Storage.prototype.getItem=function(k){return k==="kvity-lang"?"ua":gi.apply(this,arguments)};' +
+    // KV_NO_LIVE — не брать уже опубликованное (/live/site.js): показываем её черновик
+    var head = '<base href="' + location.origin + '/"><script>window.KV_BASE="/";window.KV_NO_LIVE=1;' + (mode === "edit" ? "window.KV_ALL_CATS=1;" : "") +
+      // язык: при правке — украинский, в «Переглянути» — язык подписей; выбор языка не сохраняется на её настоящем сайте
+      'try{var gi=Storage.prototype.getItem,si=Storage.prototype.setItem;Storage.prototype.getItem=function(k){return k==="kvity-lang"?' + JSON.stringify(mode === "edit" ? "ua" : capLang) + ':gi.apply(this,arguments)};' +
       'Storage.prototype.setItem=function(k){if(k!=="kvity-lang")return si.apply(this,arguments)}}catch(e){}' +
       'document.addEventListener("error",function(e){var t=e.target;if(t.tagName==="IMG"&&!t.dataset.ph&&/\\/foto\\/img\\//.test(t.src)){t.dataset.ph=1;t.removeAttribute("srcset");t.src=' + JSON.stringify(PH_EMPTY) + ';}},true);<\/script>' +
       (mode === "edit" ? "<style>" + EDIT_CSS + "</style>" : "");
@@ -137,7 +154,12 @@
     ".kve-na{position:absolute;top:42px;left:6px;z-index:3;font:500 12px/1 Jost,sans-serif;padding:7px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#6B6461;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}",
     ".kve-na.is-on{background:#1F1C1B;color:#fff}",
     ".kve-cap{display:block;min-height:1.4em;outline:none;border-bottom:1px dashed rgba(31,28,27,.3);cursor:text;-webkit-user-select:text;user-select:text;color:#1F1C1B!important}",
-    ".kve-cap:empty::before{content:'Додайте підпис…';color:#b9aca6}",
+    ".kve-cap:empty::before{content:attr(data-ph);color:#b9aca6}",
+    ".kve-langs{display:flex;gap:4px;margin-top:5px}",
+    ".kve-langs button{border:1px solid rgba(31,28,27,.18);background:#fff;border-radius:999px;font:500 10.5px/1 Jost,sans-serif;padding:4px 7px;color:#6B6461;cursor:pointer}",
+    ".kve-langs button.is-miss{border-color:#d9a3a3;color:#b3261e;background:#fdf1f1}",
+    ".kve-langs button.is-on{background:#1F1C1B;border-color:#1F1C1B;color:#fff}",
+    ".langs button.kve-lang-on{outline:2px solid #A3685A;outline-offset:2px}",
     ".kve-cap:focus{border-bottom:1.5px solid #A3685A;background:#fff}",
     ".kve-add .work__frame{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed #E3C3B5;background:#fff;color:#A3685A;text-align:center;font-size:.85rem;padding:12px;line-height:1.3}",
     ".kve-add .work__frame b{font-size:2rem;font-weight:300;line-height:1}",
@@ -175,18 +197,36 @@
     Object.keys(FIXED).forEach(function (k) {
       var img = q(FIXED[k][0], D); if (!img) return;
       img.dataset.kveSlot = k;
+      if (img.dataset.orig == null) img.dataset.orig = img.getAttribute("src") || "";
       var pid = L.single[k];
-      var src = pid ? "/foto/img/" + pid + FIXED[k][2] + ".jpg" : ph(FIXED[k][1], "перетягніть фото сюди");
+      var src = pid ? "/foto/img/" + pid + FIXED[k][2] + ".jpg" : img.dataset.orig;  // нет её фото — остаётся нынешнее фото сайта
       if (img.getAttribute("src") !== src) { img.removeAttribute("srcset"); img.dataset.ph = ""; img.src = src; }
     });
     Array.prototype.forEach.call(D.querySelectorAll(".cat[data-cat]"), function (b) {
       var img = q("img", b); if (!img) return;
       var k = "cover-" + b.dataset.cat, pid = L.single[k];
       img.dataset.kveSlot = k;
-      var src = pid ? small(pid) : ph("Обкладинка", "«" + (CAT_NAME[b.dataset.cat] || "") + "»");
+      if (img.dataset.orig == null) img.dataset.orig = img.getAttribute("src") || "";
+      var src = pid ? small(pid) : img.dataset.orig;
       if (img.getAttribute("src") !== src) { img.dataset.ph = ""; img.src = src; }
     });
-    renderFilters(); renderGallery();
+    renderFilters(); renderGallery(); markLang();
+  }
+  function markLang() {
+    Array.prototype.forEach.call(D.querySelectorAll(".langs button[data-lang]"), function (b) { b.classList.toggle("kve-lang-on", b.dataset.lang === capLang); });
+  }
+  function langChips(g) {
+    return '<div class="kve-langs">' + Object.keys(LANGS).map(function (l) {
+      return '<button type="button" data-l="' + l + '" class="' + (l === capLang ? "is-on" : g[LANGS[l][0]] ? "" : "is-miss") + '" title="' +
+        (g[LANGS[l][0]] ? "" : "Немає підпису") + '">' + LANGS[l][1] + "</button>";
+    }).join("") + "</div>";
+  }
+  function setCapLang(l) {
+    if (!LANGS[l] || l === capLang) return;
+    capLang = l;
+    try { localStorage.setItem("kvf-caplang", l); } catch (e) { /* нет */ }
+    if (D && mode === "edit") { renderGallery(); markLang(); }
+    toast("Підписи: " + { ua: "українською", ro: "румунською", en: "англійською" }[l]);
   }
   function catLabel(c) {
     var I = W.KVITY_I18N && W.KVITY_I18N.ua;
@@ -213,7 +253,8 @@
         }).join("") + "</select>" +
         '<button type="button" class="kve-x" aria-label="Прибрати">×</button>' +
         '<button type="button" class="kve-na' + (g.na ? " is-on" : "") + '" aria-pressed="' + !!g.na + '">' + (g.na ? "● Поза сезоном" : "○ Поза сезоном") + "</button>" +
-        '<figcaption class="kve-cap" spellcheck="false">' + esc(g.cap || "") + "</figcaption></figure>";
+        '<figcaption class="kve-cap" spellcheck="true" lang="' + (capLang === "ua" ? "uk" : capLang) + '" data-ph="' + LANGS[capLang][2] + '">' +
+        esc(g[LANGS[capLang][0]] || "") + "</figcaption>" + langChips(g) + "</figure>";
     });
     html += '<figure class="work kve-add"><div class="work__frame"><b>+</b>Перетягніть сюди фото,<br>щоб додати ' +
       (gFilter === "all" ? "роботу" : "в «" + esc(catLabel(gFilter)) + "»") + "</div></figure>";
@@ -273,7 +314,7 @@
   }
   function removeCard(i) {
     var g = S.layout.gallery[i];
-    if ((g.cap || g.p) && !confirm("Прибрати цю роботу з галереї?" + (g.cap ? "\nПідпис теж зникне." : ""))) return;
+    if ((g.cap || g.ro || g.en || g.p) && !confirm("Прибрати цю роботу з галереї?" + (g.cap || g.ro || g.en ? "\nПідписи теж зникнуть." : ""))) return;
     S.layout.gallery.splice(i, 1);
     scheduleSave(); renderSite(); renderPool();
   }
@@ -292,7 +333,11 @@
     if (na) { e.preventDefault(); e.stopPropagation(); var gi = S.layout.gallery[+na.closest(".kve-card").dataset.i]; if (gi.na) delete gi.na; else gi.na = 1; scheduleSave(); renderGallery(); return; }
     var x = t.closest(".kve-x");
     if (x) { e.preventDefault(); e.stopPropagation(); removeCard(+x.closest(".kve-card").dataset.i); return; }
-    if (t.closest(".langs")) { e.preventDefault(); e.stopPropagation(); toast("Мову можна перемкнути в «Переглянути»"); return; }
+    var lc = t.closest(".kve-langs button");
+    if (lc) { e.preventDefault(); e.stopPropagation(); setCapLang(lc.dataset.l); return; }
+    var sl = t.closest(".langs button[data-lang]");
+    if (sl) { e.preventDefault(); e.stopPropagation(); setCapLang(sl.dataset.lang); return; }
+    if (t.closest(".langs")) { e.preventDefault(); e.stopPropagation(); return; }
     var f = t.closest("#filters .filter");
     if (f) { e.preventDefault(); e.stopPropagation(); gFilter = f.dataset.filter; renderFilters(); renderGallery(); return; }
     var hit = hitLocal(e.clientX, e.clientY);
@@ -325,8 +370,8 @@
   function onSiteInput(e) {
     var t = e.target;
     if (!t.classList || !t.classList.contains("kve-cap")) return;
-    var i = +t.closest(".kve-card").dataset.i;
-    S.layout.gallery[i].cap = t.textContent.replace(/\s+/g, " ").trim().slice(0, 300);
+    var card = t.closest(".kve-card"), g = S.layout.gallery[+card.dataset.i];
+    g[LANGS[capLang][0]] = t.textContent.replace(/\s+/g, " ").trim().slice(0, 300);
     scheduleSave();
   }
   function onSiteChange(e) {
@@ -369,7 +414,12 @@
     q("#pool").innerHTML = html;
   }
   function renderAll() { renderSite(); renderPool(); renderDone(); }
-  function renderDone() { if (S.done && S.done.version === S.version) status("Надіслано " + when(S.done.at), true); }
+  // Под заголовком: опубликован ли черновик
+  function renderDone() {
+    var P = S.published;
+    if (P && P.lv === S.lv) status("На сайті з " + when(P.at), true);
+    else status(P ? "Є зміни, ще не на сайті" : "Збережено · ще не на сайті");
+  }
 
   function setSel(pid) {
     sel = pid;
@@ -401,7 +451,7 @@
     if (e.button > 0 || drag || mode !== "edit") return;
     var src, el;
     if (fromSite) {
-      if (e.target.closest(".kve-x, .kve-na, .kve-cat, .kve-cap")) return;
+      if (e.target.closest(".kve-x, .kve-na, .kve-cat, .kve-cap, .kve-langs")) return;
       var card = e.target.closest(".kve-card");
       if (!card || !e.target.closest(".work__frame")) return;
       src = { card: +card.dataset.i, pid: S.layout.gallery[+card.dataset.i].p }; el = card;
@@ -588,24 +638,82 @@
   });
   if (innerWidth > 700) frame.classList.add("is-phone");
 
-  q("#doneBtn").addEventListener("click", function () {
-    if (!S.photos.length) return toast("Спочатку додайте фото");
-    var empty = Object.keys(FIXED).filter(function (k) { return !S.layout.single[k]; }).map(function (k) { return FIXED[k][1]; });
-    if (!S.layout.gallery.length) empty.push("Роботи (галерея)");
-    var noCap = S.layout.gallery.filter(function (g) { return !g.cap; }).length;
-    q("#doneEmpty").textContent = (empty.length ? "Ще порожні: " + empty.join(", ") + ". Там залишимо нинішні фото. " : "") +
-      (noCap ? "Без підпису робіт: " + noCap + "." : "");
-    q("#doneModal").hidden = false;
-  });
-  q("#doneCancel").addEventListener("click", function () { q("#doneModal").hidden = true; });
-  q("#doneSend").addEventListener("click", function () {
+  /* ================= Опублікувати: три підтвердження ================= */
+  var SLOT_NAME = { about: "Про нас", order: "Біля форми замовлення", cta: "Фон унизу сторінки", balloonsMain: "Кулі: велике фото", balloonsSide: "Кулі: мале фото" };
+  CATS.forEach(function (c) { SLOT_NAME["cover-" + c[0]] = "обкладинка «" + c[1] + "»"; });
+  var pubStep = 0, pubTimer = null;
+  function pubShow(title, html, back, next, wait) {
+    q("#pubTitle").textContent = title;
+    q("#pubBody").innerHTML = html;
+    q("#pubBack").textContent = back;
+    var n = q("#pubNext"); n.textContent = next; n.disabled = !!wait;
+    clearInterval(pubTimer);
+    if (wait) {  // последний шаг: кнопка оживает через несколько секунд, чтобы не нажать случайно
+      var left = wait;
+      n.textContent = next + " (" + left + ")";
+      pubTimer = setInterval(function () { left--; if (left > 0) n.textContent = next + " (" + left + ")"; else { clearInterval(pubTimer); n.textContent = next; n.disabled = false; } }, 1000);
+    }
+    q("#pubModal").hidden = false;
+  }
+  function pubClose() { clearInterval(pubTimer); pubStep = 0; q("#pubModal").hidden = true; }
+  q("#pubBtn").addEventListener("click", function () {
     var b = this; b.disabled = true;
     clearTimeout(saveTimer);
-    api("done", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: S.layout }) })
-      .then(function (st) { setState(st); dirty = false; renderPool(); renderDone(); q("#doneModal").hidden = true; toast("Дякуємо! Сергій отримав ваш вибір"); })
-      .catch(function () { toast("Не вдалося надіслати — перевірте інтернет"); })
+    api("publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: S.layout, base: S.lv, dry: true }) })
+      .then(function (r) { pubStep = 1; showStep1(r.summary); })
+      .catch(function (e) { if (e.message !== "stale" && e.message !== "login") toast("Немає зв'язку. Перевірте інтернет."); })
       .then(function () { b.disabled = false; });
   });
+  function showStep1(x) {
+    var li = [];
+    li.push("Робіт у галереї: <b>" + x.works + "</b>" + (x.works !== x.oldWorks ? " (зараз на сайті " + x.oldWorks + ")" : ""));
+    if (x.added) li.push("Нових фото: <b>" + x.added + "</b>");
+    if (x.removed) li.push("Прибрано фото: <b>" + x.removed + "</b>");
+    if (x.changed) li.push("Змінено підписи чи розділи: <b>" + x.changed + "</b>");
+    if (x.order) li.push("Змінено порядок робіт");
+    if (x.slots.length) li.push("Нові фото на місцях: " + x.slots.map(function (k) { return SLOT_NAME[k] || k; }).join(", "));
+    var nothing = li.length === 1 && x.works === x.oldWorks;
+    var miss = [["ua", "українською"], ["ro", "румунською"], ["en", "англійською"]].filter(function (m) { return x.missing[m[0]]; })
+      .map(function (m) { return m[1] + " — " + x.missing[m[0]]; });
+    var html = "<ul class=\"pub__list\">" + li.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>" +
+      (nothing ? "<p class=\"muted\">Змін порівняно з сайтом немає.</p>" : "") +
+      (miss.length ? "<p class=\"pub__warn\">Без підпису: " + miss.join(", ") + ". На сайті цією мовою там буде порожньо.</p>" : "") +
+      (S.history.length ? "<p><button type=\"button\" class=\"linkbtn\" id=\"pubUndo\">↩ Повернути попередню версію сайту</button></p>" : "");
+    pubShow("Опублікувати на сайті? (1 з 3)", html, "Скасувати", "Далі");
+    var u = q("#pubUndo"); if (u) u.addEventListener("click", undoPublish);
+  }
+  q("#pubNext").addEventListener("click", function () {
+    if (pubStep === 1) {
+      pubStep = 2;
+      pubShow("Ви все перевірили? (2 з 3)",
+        "<p>Після публікації всі, хто відкриє <b>kvity.ro</b>, одразу побачать ці фото й підписи — румунською, англійською та українською.</p>" +
+        "<p class=\"muted\">Якщо ще не дивилися — натисніть «Переглянути» вгорі і погортайте сайт. Мову підписів у перегляді можна змінити кнопками RO / EN / UA.</p>",
+        "Назад", "Так, усе перевірила");
+    } else if (pubStep === 2) {
+      pubStep = 3;
+      pubShow("Останнє підтвердження (3 з 3)",
+        "<p>Опублікувати зараз?</p><p class=\"muted\">Якщо щось піде не так, попередню версію сайту можна повернути: «Опублікувати» → «↩ Повернути попередню версію сайту».</p>",
+        "Скасувати", "Опублікувати", 3);
+    } else if (pubStep === 3) {
+      var b = this; b.disabled = true; b.textContent = "Публікую…";
+      api("publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: S.layout, base: S.lv, confirm: 3 }) })
+        .then(function (st) { setState(st); dirty = false; renderAll(); pubClose(); toast("Готово! Зміни вже на kvity.ro"); })
+        .catch(function (e) { if (e.message === "stale" || e.message === "login") pubClose(); else { toast("Не вдалося опублікувати — перевірте інтернет"); b.disabled = false; b.textContent = "Опублікувати"; } });
+    }
+  });
+  q("#pubBack").addEventListener("click", function () {
+    if (pubStep === 2) { pubStep = 1; q("#pubBtn").click(); q("#pubModal").hidden = true; return; }
+    pubClose();
+  });
+  function undoPublish() {
+    var prev = S.history.length > 1 ? S.history[0] : null;
+    var when2 = prev ? when(prev.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z$/, "T$1:$2:$3.$4Z")) : "";
+    if (!confirm("Повернути сайт до попередньої версії" + (prev ? " (від " + when2 + ")" : " (як було до першої публікації)") + "?\nВаш черновик тут не зміниться.")) return;
+    if (!confirm("Точно повернути? Остання публікація зникне з сайту.")) return;
+    api("unpublish", { method: "POST" })
+      .then(function (st) { setState(st); renderAll(); pubClose(); toast("Сайт повернуто до попередньої версії"); })
+      .catch(function () { toast("Не вдалося — перевірте інтернет"); });
+  }
   document.addEventListener("pointerdown", function (e) { if (!e.target.closest("#menu")) q("#menu").hidden = true; }, true);
 
   /* ================= Вход по паролю ================= */

@@ -81,6 +81,10 @@ body.dragging iframe { pointer-events: none; }
 .modal__box { background: var(--bg); border-radius: 14px; padding: 18px; max-width: 380px; width: 100%; }
 .modal__box h2 { margin: 0 0 8px; font-size: 19px; font-weight: 500; }
 .modal__box p { margin: 0 0 10px; font-size: 14px; }
+.pub__list { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.pub__warn { background: #fdf1f1; color: #8c1d18; border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--soft); text-decoration: underline; font-size: 13.5px; }
+.btn--go { background: #2f7a4a; border-color: #2f7a4a; }
 .modal__actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 
 .login { background: var(--bg); }
