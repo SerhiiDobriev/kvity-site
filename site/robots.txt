@@ -1,9 +1,4 @@
 User-agent: *
-Disallow: /v1/
-Disallow: /v3/
-Disallow: /v4/
-Disallow: /v5/
-Disallow: /v6/
 Disallow: /foto/
 Disallow: /stats/
 Disallow: /_fonts.html
